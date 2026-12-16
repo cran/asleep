@@ -1,3 +1,47 @@
+# asleep 0.5.0
+
+* `py_require_asleep()` now installs the `asleep` Python module (>= 0.5.1)
+  from PyPI instead of from GitHub commit `d53f551`.  `asleep` 0.5.1 is the
+  first release with the CSV 15 Hz filter fix (OxWearables/asleep#81), so
+  `git` is no longer needed.
+* `asleep()` and `sl_read()` now stop with an error if the `asleep` Python
+  module is older than 0.5.1.  `py_require_asleep()` has no effect when you
+  choose your own environment (e.g. `reticulate::use_condaenv()` or
+  `RETICULATE_PYTHON`), so such an environment could hold an older `asleep`
+  that filters CSV and `data.frame` input differently from device files.
+  If the module is not installed at all, the error now says so.
+* `sl_write_csv()` no longer spends about 4 seconds per chunk building a
+  table of every possible 6-digit fraction of a second; it formats only the
+  fractions in the data.
+* `asleep()` checks `time_shift` and `min_wear_hours` before starting Python.
+* Tests no longer start Python on CRAN, and the slowest tests are smaller
+  there.
+
+# asleep 0.4.2
+
+* `py_require_asleep()` (run when the package loads) now installs the `asleep`
+  Python module from GitHub at commit `d53f551`, which filters CSV input at
+  15 Hz like device files (OxWearables/asleep#81).  Before, a data frame or
+  CSV gave different sleep estimates than the same recording as a device
+  file.  The fix is not yet on PyPI; installing it needs `git`.
+* `py_require_asleep()` has a `python_version` argument, which defaults to the
+  `ASLEEP_PYTHON_VERSION` environment variable, or 3.8.  Python 3.8 to 3.10
+  work; `asleep`'s dependencies do not install on 3.11 or later.
+* `numpy` is now required to be below 2: on Python 3.9 and 3.10, `numpy` 2
+  broke `asleep` with "numpy.dtype size changed".
+* On Windows with Python 3.9 or later, `torch` is pinned to 2.8.0 (and
+  `torchvision` to 0.23.0), as newer `torch` releases failed to load there.
+* `actipy` (>= 3.8) and `stepcount` (>= 3.20) are now required, so uv does not
+  fall back to old releases: with `actipy` 1.1.0, calibration failed on
+  Windows with a `PermissionError` on a temporary file.
+
+# asleep 0.4.1
+
+* `sl_write_csv()` formats times about five times faster with much less
+  memory, and writes the CSV in chunks (`chunk_size`, default 1e6 rows), so
+  writing a data frame for `asleep()` no longer needs a full character copy of
+  every time. The file written is identical to before.
+
 # asleep 0.4.0
 
 * Now requires the `asleep` Python module version 0.5.0 or higher (from PyPI).
